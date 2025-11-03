@@ -7,18 +7,58 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependency directories
+node_modules/
+.pnp/
+.pnp.js
+
+# Vite / build output
+dist/
+dist-ssr/
+.vite/
+build/
+coverage/
+
+# Environment files
+.env
+.env.*
 *.local
 
 # Editor directories and files
-.vscode/*
+.vscode/
 !.vscode/extensions.json
-.idea
-.DS_Store
+.idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Misc caches and lock files
+.cache/
+.eslintcache
+.parcel-cache/
+
+# Logs from package managers
+npm-debug.log*
+yarn-debug.log*
+
+# Generated typings
+*.d.ts
+
+# Misc
+*.tgz
+
+# Ignore secrets (do not commit)
+secrets.env
+
+# Local node binary
+/node
+
+# Terminate with an empty newline
