@@ -23,7 +23,7 @@ body, #root { margin:0; padding:0; background:var(--bg); height:100%; }
     gap: 20px;
     padding: 28px;
     align-items: center;         /* center horizontally */
-    /* removed vertical centering to keep content at natural vertical position */
+    justify-content: center;    /* center vertically */
 }
 
 /* Constrain content width and allow inner elements to stretch */
@@ -31,6 +31,7 @@ body, #root { margin:0; padding:0; background:var(--bg); height:100%; }
     width: 100%;
     max-width: 1100px;
     box-sizing: border-box;
+    margin: 0 auto;  /* ensure centered when max-width is in effect */
 }
 
 .app-header {
