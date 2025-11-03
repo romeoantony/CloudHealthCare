@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/BackEnd/">
+    <Project Path="CloudHealthcare.Api/CloudHealthcare.Api.csproj" />
+    <Project Path="PatientDataSimulator/PatientDataSimulator.csproj" />
+    <Project Path="ReactLauncher/ReactLauncher.csproj" />
+  </Folder>
+  <Folder Name="/FronEnd/">
+    <Project Path="cloud-healthacare-dashboard/cloud-healthacare-dashboard.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+</Solution>

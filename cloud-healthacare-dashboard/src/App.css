@@ -1,0 +1,133 @@
+:root{
+    --bg: #f6f9fc;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ok: #10b981;
+    --glass: rgba(37,99,235,0.06);
+    --border: #e6edf3;
+    --radius: 10px;
+    --shadow: 0 6px 18px rgba(15,23,42,0.06);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+*{box-sizing:border-box}
+body, #root { margin:0; padding:0; background:var(--bg); height:100%; }
+
+.app-root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px;
+    align-items: center;         /* center horizontally */
+    /* removed vertical centering to keep content at natural vertical position */
+}
+
+/* Constrain content width and allow inner elements to stretch */
+.app-main, .app-header, .table-card {
+    width: 100%;
+    max-width: 1100px;
+    box-sizing: border-box;
+}
+
+.app-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    background: linear-gradient(90deg, rgba(37,99,235,0.08), rgba(16,185,129,0.02));
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.app-header h1 {
+    margin:0;
+    font-size:1.2rem;
+    color:#0f172a;
+}
+.subtitle{ margin:4px 0 0; color:var(--muted); font-size:0.9rem; }
+
+.status { display:flex; align-items:center; gap:10px; }
+.dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+.dot.loading { background: linear-gradient(45deg,var(--accent),var(--warn)); box-shadow:0 0 6px rgba(0,0,0,0.08); }
+.dot.ok { background: var(--ok); box-shadow:0 0 6px rgba(0,0,0,0.06); }
+.status-text { color:var(--muted); font-size:0.9rem; }
+
+.app-main { display:flex; flex-direction:column; gap:16px; align-items: stretch; }
+
+.alert {
+    background:#fff7f7;
+    color:var(--danger);
+    border:1px solid rgba(239,68,68,0.12);
+    padding:10px 12px;
+    border-radius:8px;
+    width:fit-content;
+    margin: 0 auto;
+}
+
+.table-card {
+    background:var(--card);
+    border-radius:12px;
+    padding:12px;
+    box-shadow: var(--shadow);
+    border:1px solid var(--border);
+    overflow:auto;
+}
+
+/* Make table responsive inside centered card */
+.telemetry-table {
+    width:100%;
+    border-collapse: collapse;
+    min-width:640px; /* slightly smaller to fit centered layout */
+    font-size:0.95rem;
+    table-layout: auto;
+}
+
+.telemetry-table thead th {
+    text-align:left;
+    padding:12px 14px;
+    color:var(--muted);
+    font-weight:600;
+    background:transparent;
+    position:sticky;
+    top:0;
+    backdrop-filter: blur(4px);
+}
+
+.telemetry-table tbody td {
+    padding:12px 14px;
+    border-top:1px dashed rgba(15,23,42,0.04);
+    vertical-align:middle;
+    color:#0f172a;
+}
+
+.telemetry-table tbody tr.even { background: linear-gradient(180deg, rgba(15,23,42,0.01), rgba(15,23,42,0.00)); }
+.telemetry-table tbody tr.odd { background:transparent; }
+
+.center { text-align:center; }
+.patient-cell .patient-id { font-weight:700; color:#0f172a; }
+.patient-cell .meta { font-size:0.8rem; color:var(--muted); margin-top:4px; }
+
+.small-meta { font-size:0.7rem; color:var(--muted); margin-top:6px; display:block; }
+
+.time-cell { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; color:var(--muted); font-size:0.9rem; }
+
+.empty-row td { text-align:center; padding:28px 0; color:var(--muted); }
+
+.telemetry-table td.high { color: var(--danger); font-weight:600; background: rgba(239,68,68,0.03); border-radius:6px; }
+.telemetry-table td.low { color: #0ea5a1; font-weight:600; background: rgba(16,185,129,0.03); border-radius:6px; }
+.telemetry-table td.warning { color: var(--warn); background: rgba(245,158,11,0.03); border-radius:6px; }
+.telemetry-table td.critical { color: var(--danger); text-decoration: underline; background: rgba(239,68,68,0.03); border-radius:6px; }
+
+.app-footer { color:var(--muted); display:flex; justify-content:flex-end; padding-right:6px; }
+@media (max-width:1100px){
+    .app-root { padding:20px; }
+    .telemetry-table { min-width:unset; font-size:0.9rem; }
+    .app-header { flex-direction:column; align-items:flex-start; gap:10px; }
+    .app-main, .app-header, .table-card { max-width: 100%; }
+}
