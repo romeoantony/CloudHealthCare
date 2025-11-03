@@ -122,7 +122,3 @@ This project is provided under the terms of the repository license in `LICENSE.t
 ## Contact / Questions
 
 If you have questions or want to discuss improvements, open an issue or reach out via the repository's issue tracker on GitHub.
-
----
-
-Small improvements or more detailed run/playbook items (Dockerfile, CI, sample env files) can be added on request.
