@@ -1,0 +1,83 @@
+.telemetry-chart { display:flex; flex-direction:column; gap:10px; width:100%; }
+.telemetry-chart.small {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  min-width:260px;
+  box-shadow: var(--shadow);
+}
+.telemetry-chart.large {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  background:transparent;
+  padding:0;
+}
+.chart-meta { color:var(--muted); font-size:0.95rem; }
+
+.chart-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.chart-header-compact {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.chart-title { color:var(--muted); font-weight:700; font-size:0.9rem; }
+.chart-title-compact {
+  font-weight:700;
+  color:var(--text);
+}
+.chart-value { font-weight:800; color:var(--text); }
+.chart-latest {
+  color:var(--muted);
+  font-size:0.9rem;
+}
+
+.chart-grid { display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; margin-top:8px; }
+.charts-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap:12px;
+  align-items:start;
+  width:100%;
+}
+.chart-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  min-width:220px;
+  flex:1 1 220px;
+  box-shadow: var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.mini-card { flex:1 1 0; display:flex; flex-direction:column; gap:6px; }
+
+.sparkline { width:100%; height:42px; display:block; }
+.empty-sparkline { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:0.9rem; height:42px; }
+
+.chart-footer { color:var(--muted); font-size:0.85rem; margin-top:4px; display:flex; justify-content:flex-end; }
+.chart-footer-compact { color:var(--muted); font-size:0.8rem; text-align:right; }
+.ts-meta { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; }
+
+.mini-charts {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+.mini-label { color:var(--muted); font-weight:700; font-size:0.8rem; }
+
+/* Small screens: stack */
+@media (max-width:700px) {
+  .chart-grid { flex-direction:column; }
+  .chart-card { min-width:unset; width:100%; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .telemetry-chart.small { min-width:unset; width:100%; }
+}

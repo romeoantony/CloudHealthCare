@@ -9,33 +9,58 @@ var apiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://localhost:
 
 httpClient.Timeout = TimeSpan.FromSeconds(5);
 
+// Emit telemetry for three different patients to simulate multiple streams
+var patientIds = new[] { "P1001", "P1002", "P1003" };
+
+// Per-patient baselines to make streams distinguishable
+var baselines = new[] {
+    new { Id = "P1001", BaseHr = 70, BaseSpO2 = 96, BaseTemp = 36.5 },
+    new { Id = "P1002", BaseHr = 60, BaseSpO2 = 95, BaseTemp = 36.2 },
+    new { Id = "P1003", BaseHr = 78, BaseSpO2 = 97, BaseTemp = 36.8 }
+};
+
+// Interval between full cycles (each cycle will emit one reading per patient)
+var cycleDelayMs = 1000;
+
 while (true)
 {
-    var telemetry = new
+    foreach (var p in baselines)
     {
-        patientId = "P1001",
-        heartRate = 70 + random.Next(0, 40),
-        spo2 = 95 + random.Next(0, 3),
-        temperature = 36 + random.NextDouble()
-    };
+        // Small random walk around baseline
+        var heart = p.BaseHr + random.Next(-6, 12);
+        var spo2 = p.BaseSpO2 + random.Next(-1, 2);
+        var temperature = Math.Round(p.BaseTemp + (random.NextDouble() - 0.5) * 0.6, 1);
 
-    try
-    {
-        var json = JsonSerializer.Serialize(telemetry);
-        using var content = new StringContent(json, Encoding.UTF8, "application/json");
-        var response = await httpClient.PostAsync(apiUrl, content);
+        var telemetry = new
+        {
+            patientId = p.Id,
+            heartRate = heart,
+            spo2 = spo2,
+            temperature = temperature
+        };
 
-        Console.WriteLine($"Sent: {json} | Response: {response.StatusCode}");
-        await Task.Delay(2000); // every 2 seconds
+        try
+        {
+            var json = JsonSerializer.Serialize(telemetry);
+            using var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(apiUrl, content);
+
+            Console.WriteLine($"Sent: {json} | Response: {response.StatusCode}");
+            // small pause between patients to avoid tight burst
+            await Task.Delay(120);
+        }
+        catch (TaskCanceledException)
+        {
+            Console.WriteLine("Request timed out.");
+            continue;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+            continue;
+        }
     }
-    catch (TaskCanceledException)
-    {
-        Console.WriteLine("Request timed out.");
-        continue;
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Error: {ex.Message}");
-        continue;
-    }
+
+    // Wait until next cycle
+    await Task.Delay(cycleDelayMs);
 }

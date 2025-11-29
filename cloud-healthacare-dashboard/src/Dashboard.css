@@ -1,0 +1,97 @@
+/* Dashboard layout and minimal clean styles */
+:root {
+    --bg: #f7fafc; /* lighter background */
+    --card: #ffffff;
+    --text: #0f172a; /* primary text */
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --ok: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 6px 18px rgba(15,23,42,0.06);
+    --border: #e6edf3;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color: var(--text);
+}
+
+.dashboard-root {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: var(--bg);
+    height: 100vh;
+    width: 100vw;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.dashboard {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: transparent;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.current-time, .connection-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.time-label { color: var(--muted); }
+.time-value { font-family: monospace; font-weight: 600; }
+
+.status-indicator { width: 10px; height: 10px; border-radius: 50%; }
+.status-indicator.connected { background: var(--ok); }
+.status-indicator.disconnected { background: var(--danger); }
+
+/* Default layout: narrow patients column + main telemetry area */
+.dashboard-content { flex: 1 1 auto; display: grid; grid-template-columns: 300px 1fr; gap: 1rem; min-height: 0; }
+
+/* Compact mode: slightly narrower patients column for denser layout */
+.dashboard-root.compact .dashboard-content { grid-template-columns: 240px 1fr; gap: 1rem; }
+
+/* Left column */
+.patients-section { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.patients-section h2 { margin: 0 0 0.6rem 0; font-size: 0.95rem; }
+.patients-grid { display: grid; grid-template-columns: 1fr; gap: 0.5rem; overflow: auto; padding-right: 6px; }
+
+.patient-card { display: block; background: var(--card); padding: 8px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 0.95rem; }
+.patient-card:hover { box-shadow: 0 6px 12px rgba(15,23,42,0.05); transform: translateY(-1px); }
+.patient-card.selected { border-color: var(--accent); box-shadow: 0 8px 20px rgba(37,99,235,0.08); }
+.patient-card:focus { outline: 2px solid rgba(37,99,235,0.12); }
+.patient-name { font-weight: 700; }
+.patient-id { color: var(--muted); font-size: 0.85rem; }
+
+/* Right column */
+.telemetry-section { padding: 0.6rem; border-radius: 8px; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.telemetry-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+.telemetry-header h2 { margin: 0; font-size: 1.1rem; }
+.telemetry-actions button { background:transparent; border:1px solid var(--border); padding:6px 10px; border-radius:8px; cursor:pointer; }
+
+.telemetry-section .empty { color: var(--muted); padding: 12px; }
+
+/* When an expanded telemetry chart is shown, keep it scrollable inside the panel */
+.telemetry-section .telemetry-chart.large { overflow: auto; padding-right: 6px; }
+
+/* Reusable small telemetry placeholders */
+.empty { color: var(--muted); padding: 12px; }
+
+@media (max-width: 1000px) { .dashboard-content { grid-template-columns: 260px 1fr; } }
+@media (max-width: 800px) { .dashboard-content { grid-template-columns: 1fr; } .patients-section { order: 2; } .telemetry-section { order: 1; } }

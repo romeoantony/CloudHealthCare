@@ -1,6 +1,26 @@
 @CloudHealthcare.Api_HostAddress = http://localhost:5029
 
-GET {{CloudHealthcare.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{CloudHealthcare.Api_HostAddress}}/api/telemetry
+Accept : application/json
+Content-Type : application/json
+{
+  "eventName": "UserLogin",
+  "timestamp": "2024-06-01T12:00:00Z",
+  "properties": {
+    "username": "johndoe",
+    "loginMethod": "OAuth"
+  }
+}
 
 ###
+POST {{CloudHealthcare.Api_HostAddress}}/api/telemetryHub
+Accept : application/json
+Content-Type : application/json
+{
+  "eventName": "PageView",
+  "timestamp": "2024-06-01T12:05:00Z",
+  "properties": {
+    "pageUrl": "/dashboard",
+    "referrer": "/login"
+  }
+}

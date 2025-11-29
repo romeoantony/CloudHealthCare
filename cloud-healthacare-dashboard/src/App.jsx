@@ -4,13 +4,13 @@ import PatientCard from "./components/PatientCard";
 import TelemetryChart from "./components/TelemetryChart";
 import "./Dashboard.css";
 
-// Simple, readable dashboard component
+// Compact, focused dashboard: select a patient to view detailed telemetry
 export default function App() {
   const [patients, setPatients] = useState([]); // list of known patients
-  const [selectedPatient, setSelectedPatient] = useState(null); // currently selected patient
   const [telemetry, setTelemetry] = useState([]); // all incoming telemetry
   const [connected, setConnected] = useState(false); // connection status
   const [time, setTime] = useState(new Date());
+  const [selectedPatient, setSelectedPatient] = useState(null);
 
   // API base: use Vite env or default to local HTTP port used by the API
   const apiBase = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5029`;
@@ -31,7 +31,6 @@ export default function App() {
 
     // Handler for incoming telemetry messages
     const handleTelemetry = (data) => {
-      // Keep data simple: ensure it has expected fields
       const item = {
         id: data.id ?? Math.random().toString(36).slice(2),
         patientId: data.patientId ?? data.patient ?? "unknown",
@@ -41,14 +40,15 @@ export default function App() {
         timestamp: data.timestamp ?? new Date().toISOString(),
       };
 
-      // Keep at most 20 records per patient, newest first
+      // Keep a bounded buffer of recent telemetry (trim overall and per-patient)
       setTelemetry(prev => {
-        const updated = [item, ...prev];
+        const updated = [item, ...prev].slice(0, 400);
         const counts = new Map();
         const result = [];
         for (const t of updated) {
           const id = t.patientId ?? 'unknown';
           const c = counts.get(id) ?? 0;
+          // Keep at most 20 samples per patient
           if (c < 20) {
             result.push(t);
             counts.set(id, c + 1);
@@ -63,6 +63,9 @@ export default function App() {
         const newPatient = { id: item.patientId, name: item.patientId };
         return [newPatient, ...prev];
       });
+
+      // Auto-select the first patient when none selected
+      setSelectedPatient(prev => prev ?? { id: item.patientId, name: item.patientId });
     };
 
     // Start connection and register handler
@@ -81,13 +84,13 @@ export default function App() {
     };
   }, [apiBase]);
 
-  // Telemetry filtered for selected patient
+  // Telemetry filtered for selected patient (newest first kept in state); provide up to 20 samples
   const selectedTelemetry = selectedPatient
     ? telemetry.filter(t => t.patientId === selectedPatient.id).slice(0, 20)
     : [];
 
   return (
-    <div className="dashboard-root">
+    <div className="dashboard-root compact">
       <div className="dashboard">
         <div className="dashboard-header">
           <div className="current-time">
@@ -119,8 +122,13 @@ export default function App() {
           <div className="telemetry-section">
             {selectedPatient ? (
               <>
-                <h2>Telemetry — {selectedPatient.name}</h2>
-                <TelemetryChart patientName={selectedPatient.name} telemetry={selectedTelemetry} />
+                <div className="telemetry-header">
+                  <h2>{selectedPatient.name}</h2>
+                  <div className="telemetry-actions">
+                    <button onClick={() => setSelectedPatient(null)}>Clear selection</button>
+                  </div>
+                </div>
+                <TelemetryChart patientName={selectedPatient.name} telemetry={selectedTelemetry} compact={false} />
               </>
             ) : (
               <div className="empty">Select a patient to view telemetry</div>

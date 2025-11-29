@@ -1,5 +1,7 @@
-﻿using CloudHealthcare.Api.Models;
+﻿using CloudHealthcare.Api.Hubs;
+using CloudHealthcare.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace CloudHealthcare.Api.Controllers
 {
@@ -7,18 +9,27 @@ namespace CloudHealthcare.Api.Controllers
     [Route("api/[controller]")]
     public class TelemetryController : ControllerBase
     {
+        private readonly IHubContext<TelemetryHub> _hubContext;
         private static readonly List<PatientTelemetry> _data = new();
 
-        [HttpPost]
-        public IActionResult Post([FromBody] PatientTelemetry telemetry)
+        public TelemetryController(IHubContext<TelemetryHub> hubContext)
         {
-            telemetry.Timestamp = DateTime.UtcNow;
-            _data.Add(telemetry);
-            Console.WriteLine($"Received {telemetry.PatientId}: {telemetry.HeartRate} bpm");
-            return Ok();
+            _hubContext = hubContext;
         }
 
-        [HttpGet]
-        public IActionResult Get() => Ok(_data.OrderByDescending(t => t.Timestamp).Take(20));
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] PatientTelemetry telemetry)
+        {
+
+            Console.WriteLine("Trying to post telemetry data");
+            telemetry.Timestamp = DateTime.UtcNow;
+            _data.Add(telemetry);
+
+            // Broadcast to all connected clients
+            await _hubContext.Clients.All.SendAsync("ReceiveTelemetry", telemetry);
+            Console.WriteLine("Telemetry data broadcasted to clients", telemetry);
+
+            return Ok();
+        }
     }
 }
