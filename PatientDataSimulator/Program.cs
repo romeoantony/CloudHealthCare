@@ -4,7 +4,8 @@ using System.Text.Json;
 
 using var httpClient = new HttpClient();
 var random = new Random();
-var apiUrl = "http://localhost:5029/api/telemetry"; // your API URL
+// Use environment variable if provided, otherwise use the API http port from launchSettings
+var apiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://localhost:5029/api/telemetry";
 
 httpClient.Timeout = TimeSpan.FromSeconds(5);
 

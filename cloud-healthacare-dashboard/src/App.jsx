@@ -1,121 +1,133 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import "./App.css";
+ï»¿import React, { useEffect, useState } from "react";
+import * as signalR from "@microsoft/signalr";
+import PatientCard from "./components/PatientCard";
+import TelemetryChart from "./components/TelemetryChart";
+import "./Dashboard.css";
 
-function App() {
-    const [telemetry, setTelemetry] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+// Simple, readable dashboard component
+export default function App() {
+  const [patients, setPatients] = useState([]); // list of known patients
+  const [selectedPatient, setSelectedPatient] = useState(null); // currently selected patient
+  const [telemetry, setTelemetry] = useState([]); // all incoming telemetry
+  const [connected, setConnected] = useState(false); // connection status
+  const [time, setTime] = useState(new Date());
 
-    // Use Vite environment variable if provided, otherwise derive from current location
-    // Example .env: VITE_API_URL="https://api.example.com"
-    const API_BASE = import.meta.env.VITE_API_URL
-        ? import.meta.env.VITE_API_URL.replace(/\/+$/, "")
-        : `${window.location.protocol}//${window.location.hostname}:5029`;
+  // API base: use Vite env or default to local HTTP port used by the API
+  const apiBase = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5029`;
 
-    const fetchTelemetry = async () => {
-        try {
-            setError(null);
-            const res = await axios.get(`${API_BASE}/api/telemetry`);
-            setTelemetry(res.data ?? []);
-        } catch (err) {
-            console.error(err);
-            setError("Unable to load telemetry.");
-        } finally {
-            setLoading(false);
+  useEffect(() => {
+    // Update clock every second
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    // Create SignalR connection
+    const hubUrl = `${apiBase.replace(/\/+$/, "")}/telemetryHub`;
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(hubUrl)
+      .withAutomaticReconnect()
+      .build();
+
+    // Handler for incoming telemetry messages
+    const handleTelemetry = (data) => {
+      // Keep data simple: ensure it has expected fields
+      const item = {
+        id: data.id ?? Math.random().toString(36).slice(2),
+        patientId: data.patientId ?? data.patient ?? "unknown",
+        heartRate: data.heartRate ?? data.hr ?? null,
+        spO2: data.spO2 ?? data.spo2 ?? null,
+        temperature: data.temperature ?? data.temp ?? null,
+        timestamp: data.timestamp ?? new Date().toISOString(),
+      };
+
+      // Keep at most 20 records per patient, newest first
+      setTelemetry(prev => {
+        const updated = [item, ...prev];
+        const counts = new Map();
+        const result = [];
+        for (const t of updated) {
+          const id = t.patientId ?? 'unknown';
+          const c = counts.get(id) ?? 0;
+          if (c < 20) {
+            result.push(t);
+            counts.set(id, c + 1);
+          }
         }
+        return result;
+      });
+
+      // Add patient to list if missing
+      setPatients(prev => {
+        if (prev.some(p => p.id === item.patientId)) return prev;
+        const newPatient = { id: item.patientId, name: item.patientId };
+        return [newPatient, ...prev];
+      });
     };
 
-    useEffect(() => {
-        fetchTelemetry();
-        const interval = setInterval(fetchTelemetry, 2000);
-        return () => clearInterval(interval);
-    }, []);
+    // Start connection and register handler
+    connection.start()
+      .then(() => setConnected(true))
+      .catch(err => {
+        console.error("SignalR start failed:", err);
+      });
 
-    const formatTime = (ts) => {
-        try {
-            return new Date(ts).toLocaleString();
-        } catch {
-            return ts;
-        }
+    connection.on("ReceiveTelemetry", handleTelemetry);
+
+    // Stop connection on cleanup
+    return () => {
+      connection.off("ReceiveTelemetry", handleTelemetry);
+      connection.stop().catch(() => {});
     };
+  }, [apiBase]);
 
-    const cellClassFor = (t) => {
-        const classes = [];
-        if (t.temperature != null) {
-            if (t.temperature >= 38) classes.push("high");
-            else if (t.temperature < 36) classes.push("low");
-        }
-        if (t.heartRate != null) {
-            if (t.heartRate >= 120 || t.heartRate <= 40) classes.push("critical");
-            else if (t.heartRate >= 100 || t.heartRate <= 50) classes.push("warning");
-        }
-        return classes.join(" ");
-    };
+  // Telemetry filtered for selected patient
+  const selectedTelemetry = selectedPatient
+    ? telemetry.filter(t => t.patientId === selectedPatient.id).slice(0, 20)
+    : [];
 
-    return (
-        <div className="app-root">
-            <header className="app-header">
-                <div>
-                    <h1>Smart Healthcare Dashboard</h1>
-                    <p className="subtitle">Live patient telemetry — updates every 2s</p>
-                </div>
-                <div className="status">
-                    {loading ? <span className="dot loading" /> : <span className="dot ok" />}
-                    <span className="status-text">{loading ? "Loading…" : "Connected"}</span>
-                </div>
-            </header>
-
-            <main className="app-main">
-                {error && <div className="alert">{error}</div>}
-
-                <div className="table-card">
-                    <table className="telemetry-table">
-                        <thead>
-                            <tr>
-                                <th>Patient</th>
-                                <th>Heart Rate</th>
-                                <th>SpO2</th>
-                                <th>Temperature (°C)</th>
-                                <th>Last Update</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {telemetry.length === 0 && !loading ? (
-                                <tr className="empty-row">
-                                    <td colSpan="5">No telemetry available</td>
-                                </tr>
-                            ) : (
-                                telemetry.map((t, i) => (
-                                    <tr key={`${t.patientId ?? "p"}-${i}`} className={i % 2 === 0 ? "even" : "odd"}>
-                                        <td className="patient-cell">
-                                            <div className="patient-id">{t.patientId ?? "—"}</div>
-                                            <div className="meta">#{t.deviceId ?? "unknown"}</div>
-                                        </td>
-                                        <td className={`center ${cellClassFor(t)}`}>
-                                            {t.heartRate ?? "—"}
-                                            <div className="small-meta">bpm</div>
-                                        </td>
-                                        <td className="center">
-                                            {t.spO2 != null ? `${t.spO2}%` : "—"}
-                                        </td>
-                                        <td className={`center ${cellClassFor(t)}`}>
-                                            {t.temperature != null ? Number(t.temperature).toFixed(1) : "—"}
-                                        </td>
-                                        <td className="time-cell">{formatTime(t.timestamp)}</td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                <footer className="app-footer">
-                    <small>Tip: edit code and save to trigger hot-reload (if dev server running).</small>
-                </footer>
-            </main>
+  return (
+    <div className="dashboard-root">
+      <div className="dashboard">
+        <div className="dashboard-header">
+          <div className="current-time">
+            <span className="time-label">Time:</span>
+            <span className="time-value">{time.toLocaleTimeString()}</span>
+          </div>
+          <div className="connection-status">
+            <span className={`status-indicator ${connected ? 'connected' : 'disconnected'}`} />
+            <span>{connected ? 'Connected' : 'Disconnected'}</span>
+          </div>
         </div>
-    );
-}
 
-export default App;
+        <div className="dashboard-content">
+          <div className="patients-section">
+            <h2>Patients</h2>
+            <div className="patients-grid">
+              {patients.length === 0 && <div className="empty">No patients yet</div>}
+              {patients.map(p => (
+                <PatientCard
+                  key={p.id}
+                  patient={p}
+                  isSelected={selectedPatient?.id === p.id}
+                  onClick={() => setSelectedPatient(p)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="telemetry-section">
+            {selectedPatient ? (
+              <>
+                <h2>Telemetry â€” {selectedPatient.name}</h2>
+                <TelemetryChart patientName={selectedPatient.name} telemetry={selectedTelemetry} />
+              </>
+            ) : (
+              <div className="empty">Select a patient to view telemetry</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
